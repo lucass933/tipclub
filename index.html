@@ -1,0 +1,146 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TIP CLUB</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#14120f"><meta name="apple-mobile-web-app-title" content="TIP CLUB"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><style>
+:root{--bg:#eee6d6;--paper:#f8f3e9;--ink:#14120f;--mute:#6d6455;--gold:#a8853c;--line:#d3c6ac}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",system-ui,sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:var(--paper);padding:calc(16px + env(safe-area-inset-top)) 20px 14px;border-bottom:2px solid var(--gold);text-align:center}
+h1{font:400 28px Didot,"Bodoni 72",Georgia,serif;letter-spacing:.22em;margin:0}header p{margin:2px 0 0;font-size:10px;letter-spacing:.34em;color:#cdb477}
+main{max-width:560px;margin:auto;padding:16px}h2{font:400 21px Didot,Georgia,serif;margin:26px 0 6px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.big{font:400 48px Didot,Georgia,serif;text-align:center;margin:14px 0 0;font-variant-numeric:lining-nums}.c{text-align:center;color:var(--mute);margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--mute)}.row b{white-space:nowrap}
+.bar{height:3px;background:var(--gold);margin-top:-1px}
+input,select,button{font:inherit;border-radius:4px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:12px;width:100%;min-height:46px}
+label{display:block;margin:12px 0 4px}button{background:var(--ink);color:var(--paper);border-color:var(--ink);margin-top:12px}
+button.s{width:auto;margin:0;min-height:38px;padding:6px 12px;background:none;color:var(--ink);border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;margin:0;background:var(--paper);color:var(--ink);border-color:var(--line)}.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}nav button{margin:0;border:0;border-radius:0;padding:16px 2px;font-size:14px;color:#bdb4a2}nav button.on{color:#e0c57e;box-shadow:inset 0 2px var(--gold)}
+#msg{position:fixed;left:16px;right:16px;bottom:96px;background:var(--ink);color:var(--paper);border:1px solid var(--gold);padding:12px;text-align:center;display:none}
+#net{border:2px solid var(--gold);background:var(--paper);padding:12px;margin:0 0 8px}#net:empty{display:none}
+.track{max-width:920px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tile{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px 6px;text-align:center}.tile small{display:block;color:var(--mute);font-size:13px}.tile b{font-size:17px;white-space:nowrap}
+.cols{display:flex;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:14px 10px 10px}.col{flex:1;min-width:0;text-align:center;font-size:12px}.plot{height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--mute);margin-bottom:6px}.plot i{display:block;width:100%;max-width:44px;background:var(--gold);border-radius:4px 4px 0 0;margin-top:4px}.col small{display:block;color:var(--mute);font-size:12px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}.card header{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}.card h3{font:400 19px Didot,Georgia,serif;margin:0}.card header small{color:#cdb477}.card header b{font:400 23px Didot,Georgia,serif;color:#e0c57e;white-space:nowrap;font-variant-numeric:lining-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px 12px 4px}.days span{border:1px solid var(--line);border-radius:4px;text-align:center;font-size:12px;padding:5px 0;color:var(--mute)}.days span.on{border-color:var(--gold);background:#efe3c6;color:var(--ink)}.days b{display:block;font-size:13px}.hint{font-size:12px;color:var(--mute);margin:0;padding:0 12px 4px}
+.card table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.card th,.card td{padding:9px 14px;border-top:1px solid var(--line);text-align:right;font-weight:400;white-space:nowrap}.card th:first-child{text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere}.card :is(th,td):nth-child(2){padding-left:0;padding-right:0}.card thead th{font-size:12px;color:var(--mute);border-top:0;padding:6px 14px}.card td:last-child{white-space:nowrap;font-weight:600}.card i{display:block;height:6px;background:var(--gold);border-radius:0 4px 4px 0;margin-top:5px}.card .kit i{background:var(--mute)}.card .tot>*{border-top:2px solid var(--gold);font-weight:700}
+</style></head><body><header><h1>TIP CLUB</h1><p>GESTION DES POURBOIRES</p></header><main><p id="net" role="alert"></p><div id="app"></div></main><nav></nav><div id="msg" role="status"></div>
+<script>
+const KEY='tipclub-reel';
+// Un aperçu de fichier ou une page intégrée dans une autre app peut bloquer l'ouverture de Mail.
+const preview=location.protocol!=='https:'||window.top!==window.self;
+const PREVIEW='Ceci est un aperçu : l’application Mail peut y être bloquée. Ouvrez l’adresse https://… de TIP CLUB dans Safari.';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=s=>new Date(s+'T12:00'),add=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>add(s,-((at(s).getDay()+6)%7)),workday=()=>iso(new Date(Date.now()-5*36e5));
+const fdate=s=>at(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const short=s=>at(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+const eur=c=>(c/100).toFixed(2).replace('.',',')+' €';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),row=(l,r,sub)=>`<div class="row"><span>${l}${sub?`<small>${sub}</small>`:''}</span><b>${r}</b></div>`;
+function demo(){const D={pass:'000',pct:10,boss:'',via:'gmail',staff:[],services:[]};
+ return D}
+function calc(id,date,slot,total,pct,ids){const kitchen=Math.round(total*pct/100),r=total-kitchen,base=Math.floor(r/ids.length),rest=r%ids.length,start=[...id].reduce((t,c)=>t+c.charCodeAt(0),0)%ids.length,parts={};
+ ids.forEach((u,i)=>parts[u]=base+((i-start+ids.length)%ids.length<rest?1:0));return{id,date,slot,total,pct,kitchen,parts}}
+let D,tab='entry',inside=false,edit=null,present=[],day=workday(),week=monday(workday()),month=workday().slice(0,7);
+let locked=false;
+const valid=d=>d&&Array.isArray(d.staff)&&Array.isArray(d.services)&&d.pass&&d.services.every(s=>s.date&&s.parts&&s.kitchen+sum(Object.values(s.parts),v=>v)===s.total);
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return null;try{const d=JSON.parse(raw);if(valid(d))return Object.assign(demo(),d)}catch(e){}localStorage.setItem(KEY+'-illisible',raw);locked=true}catch(e){}return null}
+D=load()||demo();
+function save(){if(locked)return say('Données illisibles : restaurez une sauvegarde dans Réglages');try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){say('ATTENTION : enregistrement impossible sur cet appareil')}}
+function say(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',4000)}
+const name=id=>(D.staff.find(u=>u.id===id)||{name:'?'}).name;
+const between=(a,b)=>D.services.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(x.date+x.slot).localeCompare(y.date+y.slot));
+const totals=list=>D.staff.map(u=>[u,sum(list,s=>s.parts[u.id]||0)]).filter(x=>list.some(s=>x[0].id in s.parts));
+const team=list=>D.staff.filter(u=>u.on||list.some(s=>u.id in s.parts)).map(u=>[u,sum(list,s=>s.parts[u.id]||0)]);
+let via='mailapp';
+function mail(to,su,body,o={}){const e=encodeURIComponent;
+ const dest=to.split(',').map(a=>e(a).replace(/%40/g,'@')).join(',');
+ const app='mailto:'+dest+'?subject='+e(su)+'&body='+e(body.replace(/\n/g,'\r\n')),gm='https://mail.google.com/mail/?view=cm&fs=1&to='+e(to)+'&su='+e(su)+'&body='+e(body);
+ const btn='display:block;text-align:center;padding:13px;border-radius:4px;margin-top:10px;text-decoration:none;border:1px solid var(--gold);';
+ const v=modal(`${o.head?`<p><b>${esc(o.head)}</b></p>`:''}<p>E-mail prêt pour ${esc(to.replace(/,/g,', '))}</p>${o.note?`<p>${esc(o.note)}</p>`:''}<a id="mailapp" href="${esc(app)}" style="${btn}background:var(--ink);color:var(--paper)">Application Mail</a><a id="mailweb" href="${esc(gm)}" target="_blank" rel="noopener" style="${btn}color:var(--ink)">Gmail sur Internet</a><p id="mailhelp" role="status" style="margin:12px 0 0"></p>${o.next?`<button data-m="next">Suivant : ${esc(o.next)}</button>`:''}<button data-m="no">${o.head&&!o.next?'Terminer':'Fermer'}</button>`);
+ const help=v.querySelector('#mailhelp');if(preview)help.textContent=PREVIEW;
+ v.onclick=ev=>{if(ev.target.dataset.m==='no')v.remove();
+  if(ev.target.dataset.m==='next'){v.remove();o.go();return}
+  if(ev.target.id==='mailapp'||ev.target.id==='mailweb')via=ev.target.id;
+  if(ev.target.id==='mailapp'){let left=false;const gone=()=>{left=true};document.addEventListener('visibilitychange',gone);window.addEventListener('pagehide',gone);window.addEventListener('blur',gone);
+   setTimeout(()=>{document.removeEventListener('visibilitychange',gone);window.removeEventListener('pagehide',gone);window.removeEventListener('blur',gone);if(!left&&!preview)help.textContent='Mail ne s’est pas ouvert ? Vérifiez que cette page est ouverte dans Safari, que l’app Mail est installée et qu’un compte e-mail y est ajouté.'},3000)}};
+ if(o.auto)v.querySelector('#'+via).click()}
+const okMail=v=>!v||/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(v);
+function modal(h){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:#14120fcc;display:flex;align-items:center;padding:20px;z-index:5';v.innerHTML=`<div style="background:var(--paper);width:100%;max-width:420px;margin:auto;padding:18px;overflow-wrap:anywhere">${h}</div>`;document.body.appendChild(v);return v}
+function ask(msg,value){return new Promise(done=>{const input=value!==undefined;const v=modal(`<p>${esc(msg)}</p>${input?`<input value="${esc(value)}" aria-label="${esc(msg)}">`:''}<button data-m="ok">Valider</button><button data-m="no">Annuler</button>`);
+ v.onclick=ev=>{const k=ev.target.dataset.m;if(!k)return;const r=k==='ok'?(input?v.querySelector('input').value:true):null;v.remove();done(r)}})}
+// Après l'enregistrement : un e-mail par présent, l'un après l'autre.
+function sendAll(ids,i=0,note=''){if(!i){const no=ids.filter(x=>!D.staff.find(u=>u.id===x).email);ids=ids.filter(x=>!no.includes(x));if(no.length)note='Sans adresse e-mail, donc non prévenu : '+no.map(name).join(', ');if(!ids.length)return say('Enregistré. '+note)}
+ dayMail(ids[i],{head:`Enregistré. E-mail ${i+1} sur ${ids.length} : ${name(ids[i])}`,note,next:i+1<ids.length?name(ids[i+1]):'',go:()=>sendAll(ids,i+1,note),auto:true})}
+function dayMail(id,o){const u=D.staff.find(x=>x.id===id),l=between(day,day).filter(s=>id in s.parts);
+ if(!u.email)return say('Ajoutez l’e-mail de '+u.name+' dans Réglages');
+ mail(u.email,'TIP CLUB : vos pourboires du '+fdate(day),`Bonjour ${u.name},\n\nVoici votre récap de pourboires du ${fdate(day)} :\n\n${l.map(s=>s.slot+' : '+eur(s.parts[id])).join('\n')}\n\nTotal : ${eur(sum(l,s=>s.parts[id]))}\n\nBonne soirée,\nLa direction`,o)}
+const weekTitle=()=>'semaine du '+short(week)+' au '+short(add(week,6));
+function weekMail(){const l=between(week,add(week,6));if(!l.length)return say('Aucun service cette semaine');
+ const t=team(l),miss=t.filter(x=>x[0].on&&!x[0].email).map(x=>x[0].name);
+ if(miss.length||!D.boss)return say('E-mail manquant : '+[...miss,...(D.boss?[]:['direction'])].join(', '));
+ mail([...t.map(x=>x[0].email).filter(Boolean),D.boss].join(','),'TIP CLUB : pourboires de la '+weekTitle(),`Bonjour à tous,\n\nRécapitulatif de la ${weekTitle()} (détail dans le PDF joint) :\n\n${t.map(([u,v])=>u.name+' : '+eur(v)).join('\n')}\nCuisine : ${eur(sum(l,s=>s.kitchen))}\nTotal : ${eur(sum(l,s=>s.total))}\n\nLa direction`)}
+function makePdf(){const l=between(week,add(week,6));if(!l.length){say('Aucun service cette semaine');return null}
+ const win=s=>[...s].map(c=>c==='€'?'\x80':c==='’'?'\x92':c.charCodeAt(0)<256?c:'?').join('').replace(/[\\()]/g,'\\$&');
+ const pages=[];let o='',y=0;
+ const text=(x,s,size=11,font='F1')=>o+=`BT /${font} ${size} Tf ${x} ${y} Td (${win(s)}) Tj ET\n`;
+ const page=()=>{if(o)pages.push(o);o='0.97 0.95 0.91 rg 0 0 595 842 re f 0.08 0.07 0.06 rg 0 742 595 100 re f 0.66 0.52 0.24 rg 0 739 595 3 re f 0.97 0.95 0.91 rg\n';y=792;text(50,'TIP CLUB',28,'F2');y=766;text(50,'Pourboires, '+weekTitle(),11);o+='0.08 0.07 0.06 rg\n';y=705};
+ const line=(a,b,bold)=>{if(y<60)page();text(50,a,11,bold?'F2':'F1');text(440,b,11,bold?'F2':'F1');y-=18};
+ page();line('TOTAL PAR PERSONNE','',1);team(l).forEach(([u,v])=>line(u.name,eur(v)));line('Cuisine',eur(sum(l,s=>s.kitchen)));line('Total de la semaine',eur(sum(l,s=>s.total)),1);y-=16;
+ line('DÉTAIL PAR SERVICE','',1);l.forEach(s=>{line(fdate(s.date)+', '+s.slot,eur(s.total),1);Object.entries(s.parts).forEach(([i,v])=>line('    '+name(i),eur(v)));line('    Cuisine ('+s.pct+' %)',eur(s.kitchen));y-=6});pages.push(o);
+ const font=n=>`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`;
+ const obj=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((p,i)=>(5+i*2)+' 0 R').join(' ')}]>>`,font('Helvetica'),font('Times-Bold')];
+ pages.forEach((p,i)=>obj.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+i*2} 0 R>>`,`<</Length ${p.length}>>stream\n${p}endstream`));
+ let pdf='%PDF-1.4\n';const off=obj.map((c,i)=>{const at=pdf.length;pdf+=`${i+1} 0 obj\n${c}\nendobj\n`;return at});
+ const x=pdf.length;pdf+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${obj.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+ return Uint8Array.from(pdf,c=>c.charCodeAt(0))}
+// Safari : téléchargement classique. Page ouverte depuis l'écran d'accueil de l'iPhone : feuille iOS « Enregistrer dans Fichiers ».
+async function download(data,filename,type){const file=new File([data],filename,{type});
+ if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')say('Fichier non enregistré')}return}
+ const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)}
+const views={
+entry(){const s=D.services.find(x=>x.id===edit),today=between(day,day),ids=[...new Set(today.flatMap(x=>Object.keys(x.parts)))];
+ return `<h2>${s?'Modifier le service':'Enregistrer les pourboires'}</h2><label for="date">Date</label><input id="date" type="date" value="${day}"><label for="slot">Service</label><select id="slot">${['soir','midi','journée'].map(v=>`<option ${s&&s.slot===v?'selected':''}>${v}</option>`).join('')}</select><label for="amount">Montant total (€)</label><input id="amount" inputmode="decimal" value="${s?(s.total/100).toFixed(2).replace('.',','):''}"><label>Serveurs présents</label>${D.staff.some(u=>u.on)?'':'<p class="c">Ajoutez d’abord votre équipe dans Réglages.</p>'}<div class="chips">${D.staff.filter(u=>u.on||present.includes(u.id)).map(u=>`<button data-who="${u.id}" class="${present.includes(u.id)?'on':''}">${esc(u.name)}</button>`).join('')}</div><button id="save">${s?'Enregistrer la modification':'Enregistrer et envoyer'}</button><h2>E-mails du ${fdate(day)}</h2>`+(today.map(x=>row(x.slot,eur(x.total),Object.entries(x.parts).map(([i,v])=>esc(name(i))+' '+eur(v)).join('<br>')+'<br>Cuisine '+eur(x.kitchen))+`<p><button class="s" data-edit="${x.id}">Modifier</button> <button class="s" data-del="${x.id}">Supprimer</button></p>`).join('')+ids.map(i=>`<button data-mail="${i}">Envoyer à ${esc(name(i))}</button>`).join('')||'<p class="c">Aucun service à cette date.</p>')},
+week(){const l=between(week,add(week,6));return `<h2>Semaine</h2><label for="wk">Un jour de la semaine</label><input id="wk" type="date" value="${week}"><p class="big">${eur(sum(l,s=>s.total))}</p><p class="c">${weekTitle()}</p>${totals(l).map(([u,v])=>row(esc(u.name),eur(v))).join('')}${row('Cuisine',eur(sum(l,s=>s.kitchen)))}<button id="pdf">1. Télécharger le PDF</button><button id="wmail">2. E-mail à toute l’équipe et à la direction</button><p class="c">Joignez le PDF à l’e-mail avant de l’envoyer.</p>`},
+track(){let d=monday(month+'-01');if(add(d,3).slice(0,7)!==month)d=add(d,7);const W=[];
+ for(;add(d,3).slice(0,7)===month;d=add(d,7)){const l=between(d,add(d,6));W.push({d,l,n:W.length+1,t:sum(l,s=>s.total)})}
+ const list=W.flatMap(w=>w.l),all=sum(list,s=>s.total),kit=sum(list,s=>s.kitchen),top=Math.max(1,...W.map(w=>w.t)),full=W.filter(w=>w.l.length),none=W.filter(w=>!w.l.length);
+ const span=w=>'du '+short(w.d)+' au '+short(add(w.d,6));
+ const table=l=>{const p=totals(l),k=sum(l,s=>s.kitchen),m=Math.max(1,k,...p.map(x=>x[1])),bar=v=>`<i style="width:${v/m*100}%"></i>`;
+  return `<table><thead><tr><th scope="col">Équipe</th><th scope="col">Services</th><th scope="col">Pourboires</th></tr></thead><tbody>${p.map(([u,v])=>`<tr><th scope="row">${esc(u.name)}${bar(v)}</th><td>${l.filter(s=>u.id in s.parts).length}</td><td>${eur(v)}</td></tr>`).join('')}<tr class="kit"><th scope="row">Cuisine${bar(k)}</th><td></td><td>${eur(k)}</td></tr><tr class="tot"><th scope="row">Total</th><td>${l.length}</td><td>${eur(sum(l,s=>s.total))}</td></tr></tbody></table>`};
+ const card=(title,sub,l,days='')=>`<section class="card"><header><div><h3>${title}</h3><small>${sub}</small></div><b>${eur(sum(l,s=>s.total))}</b></header>${days}${table(l)}</section>`;
+ const cells=w=>`<div class="days">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map((n,i)=>{const x=w.l.filter(s=>s.date===add(w.d,i));return `<span class="${x.length?'on':''}">${n}<b>${x.length?Math.round(sum(x,s=>s.total)/100):'–'}</b></span>`}).join('')}</div><p class="hint">Total par jour, arrondi à l’euro</p>`;
+ return `<h2>Suivi</h2><label for="month">Mois</label><input id="month" type="month" value="${month}"><p class="big">${eur(all)}</p><p class="c">Total des semaines du mois</p>`+(list.length?`<div class="tiles"><div class="tile"><small>Salle</small><b>${eur(all-kit)}</b></div><div class="tile"><small>Cuisine</small><b>${eur(kit)}</b></div><div class="tile"><small>Services</small><b>${list.length}</b></div></div><h2>Semaine par semaine</h2><div class="cols">${W.map(w=>`<div class="col"><div class="plot">${w.t?Math.round(w.t/100)+' €':'–'}${w.t?`<i style="height:${Math.max(2,w.t/top*92)}px"></i>`:''}</div>Sem. ${w.n}<small>${short(w.d)}</small></div>`).join('')}</div><div class="weeks">${full.map(w=>card('Semaine '+w.n,span(w),w.l,cells(w))).join('')}${card('Mois entier',full.length+(full.length>1?' semaines':' semaine')+' avec service',list)}</div>${none.length?`<p class="c" style="margin-top:14px">Sans service : ${none.map(w=>'semaine '+w.n).join(', ')}</p>`:''}`:'<p class="c" style="margin-top:24px">Aucun service ce mois-ci.</p>')},
+set(){return `<h2>Équipe</h2>${D.staff.filter(u=>u.on).map(u=>row(esc(u.name),`<button class="s" data-email="${u.id}">E-mail</button> <button class="s" data-rm="${u.id}">Retirer</button>`,esc(u.email||'E-mail à ajouter'))).join('')}<label for="new">Nouveau serveur</label><input id="new" placeholder="Prénom"><input id="newmail" type="email" placeholder="E-mail" aria-label="E-mail du nouveau serveur"><button id="addu">Ajouter</button><h2>Réglages</h2><label for="boss">E-mail de la direction</label><input id="boss" type="email" value="${esc(D.boss)}"><label for="pct">Part cuisine (%)</label><input id="pct" inputmode="numeric" value="${D.pct}"><label for="pw">Mot de passe</label><input id="pw" value="${esc(D.pass)}"><button id="cfg">Enregistrer les réglages</button><h2>Sauvegarde</h2><p class="c">Version 10 · à faire chaque semaine et avant tout changement</p><button id="backup">Télécharger la sauvegarde</button><label for="file">Restaurer</label><input id="file" type="file" accept=".json,application/json"><button id="clear">Effacer tous les services</button>`}};
+function render(){if(!inside){$('nav').innerHTML='';$('#app').innerHTML='<label for="id">Identifiant</label><input id="id" value="manager" autocapitalize="off"><label for="code">Mot de passe</label><input id="code" type="password" inputmode="numeric"><button id="login">Se connecter</button>';return}
+ $('nav').innerHTML=[['entry','Journalier'],['week','Semaine'],['track','Suivi'],['set','Réglages']].map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');$('main').className=tab;$('#app').innerHTML=views[tab]()}
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='date'&&t.value){const a=$('#amount').value,s=$('#slot').value;day=t.value;render();$('#amount').value=a;$('#slot').value=s}
+ if(t.id==='wk'&&t.value){week=monday(t.value);render()}
+ if(t.id==='month'&&t.value){month=t.value;render()}
+ if(t.id==='file'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!valid(d))throw 0;if(await ask('Remplacer les données ?')){D=Object.assign(demo(),d);locked=false;const ok=save();render();if(ok)say('Sauvegarde restaurée')}}catch(x){say('Fichier invalide')}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;
+ if(id==='login'){if($('#id').value.trim().toLowerCase()!=='manager'||$('#code').value!==D.pass)return say('Identifiant ou mot de passe incorrect');inside=true;try{navigator.storage.persist().catch(()=>{})}catch(x){}}
+ else if(d.tab){tab=d.tab;edit=null;present=[]}
+ else if(d.who){const i=present.indexOf(d.who);i<0?present.push(d.who):present.splice(i,1);b.classList.toggle('on');return}
+ else if(id==='save'){const v=$('#amount').value.replace(/\s/g,'').replace(',','.'),date=$('#date').value,slot=$('#slot').value;
+  if(!date||!/^\d+(\.\d{1,2})?$/.test(v)||+v<=0||!present.length)return say('Vérifiez la date, le montant et les présents');
+  if(D.services.some(s=>s.id!==edit&&s.date===date&&(s.slot===slot||slot==='journée'||s.slot==='journée')))return say('Un service existe déjà à cette date');
+  const old=D.services.find(s=>s.id===edit),sid=edit||'x'+Date.now();D.services=D.services.filter(s=>s.id!==sid);D.services.push(calc(sid,date,slot,Math.round(v*100),old?old.pct:D.pct,[...present]));day=date;week=monday(date);const who=D.staff.filter(u=>present.includes(u.id)).map(u=>u.id),fresh=!edit;edit=null;present=[];if(save()){if(fresh)sendAll(who);else say('Modification enregistrée')}}
+ else if(d.mail)return dayMail(d.mail);
+ else if(d.edit){const s=D.services.find(x=>x.id===d.edit);edit=s.id;present=Object.keys(s.parts)}
+ else if(d.del){if(!await ask('Supprimer ce service ?'))return;D.services=D.services.filter(s=>s.id!==d.del);edit=null;present=[];save()}
+ else if(id==='pdf'){const f=makePdf();return f&&download(f,'tipclub-semaine-'+week+'.pdf','application/pdf')}
+ else if(id==='wmail')return weekMail();
+ else if(d.email){const u=D.staff.find(x=>x.id===d.email),v=await ask('E-mail de '+u.name,u.email);if(v===null)return;if(!okMail(v.trim()))return say('Adresse e-mail invalide');u.email=v.trim();save()}
+ else if(d.rm){if(!await ask('Retirer ce serveur ?'))return;D.staff.find(x=>x.id===d.rm).on=false;save()}
+ else if(id==='addu'){const n=$('#new').value.trim();if(!n)return say('Entrez un prénom');if(D.staff.some(u=>u.on&&u.name.toLowerCase()===n.toLowerCase()))return say('Ce prénom existe déjà');if(!okMail($('#newmail').value.trim()))return say('Adresse e-mail invalide');D.staff.push({id:'u'+Date.now(),name:n,email:$('#newmail').value.trim(),on:true});save()}
+ else if(id==='cfg'){const p=+$('#pct').value;if(!okMail($('#boss').value.trim()))return say('Adresse e-mail de la direction invalide');if(!(p>=0&&p<=100)||!$('#pw').value)return say('Pourcentage ou mot de passe invalide');Object.assign(D,{boss:$('#boss').value.trim(),pct:Math.round(p),pass:$('#pw').value});if(save())say('Réglages enregistrés')}
+ else if(id==='backup')return download(JSON.stringify(D),'tipclub-sauvegarde-'+workday()+'.json','application/json');
+ else if(id==='clear'){if(!await ask('Effacer tous les services ?'))return;D.services=[];save()}
+ else return;
+ render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='code'||e.target.id==='id'))$('#login').click()});
+let today=workday();
+function refresh(){const n=workday();if(n===today)return;today=day=n;week=monday(n);month=n.slice(0,7);edit=null;present=[];if(inside)render()}
+setInterval(refresh,60000);window.addEventListener('storage',e=>{if(e.key===KEY){D=load()||D;if(inside)render()}});document.addEventListener('visibilitychange',refresh);
+if(preview)$('#net').textContent=PREVIEW;
+save();render();
+if('serviceWorker' in navigator&&!/^file/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
