@@ -50,7 +50,6 @@ function say(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearT
 const name=id=>(D.staff.find(u=>u.id===id)||{name:'?'}).name;
 const between=(a,b)=>D.services.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(x.date+x.slot).localeCompare(y.date+y.slot));
 const totals=list=>D.staff.map(u=>[u,sum(list,s=>s.parts[u.id]||0)]).filter(x=>list.some(s=>x[0].id in s.parts));
-const team=list=>D.staff.filter(u=>u.on||list.some(s=>u.id in s.parts)).map(u=>[u,sum(list,s=>s.parts[u.id]||0)]);
 let via='mailapp';
 function mail(to,su,body,o={}){const e=encodeURIComponent;
  const dest=to.split(',').map(a=>e(a).replace(/%40/g,'@')).join(',');
@@ -77,11 +76,9 @@ function trend(w){const l=between(w,add(w,6));if(!l.length)return '';
 // Tous les dimanches, quelle que soit l'année : le récapitulatif suit les e-mails du soir.
 const sunday=s=>at(s).getDay()===0;
 function recap(){week=monday(day);const l=between(week,add(week,6));if(!l.length)return;
- const v=modal(`<p><b>${day===workday()?'Nous sommes dimanche soir':'Service du '+fdate(day)} : c’est l’heure du récapitulatif !</b></p><p>Voulez-vous envoyer à toute l’équipe et à la direction les pourboires de la ${weekTitle()} ?</p><p class="big">${eur(sum(l,s=>s.total))}</p>${canPdf?`<button data-m="share">Envoyer avec le PDF joint</button>${shareHint}<h2>Autre façon</h2>`:''}<button data-m="pdf">Télécharger le PDF</button><button data-m="mail">${canPdf?'Adresses déjà remplies':'Envoyer le récapitulatif'}</button><p class="info">Joignez le PDF à l’e-mail avant de l’envoyer.</p><button data-m="no" class="btn" style="color:var(--ink);width:100%">Plus tard</button>`);
+ const v=modal(`<p><b>${day===workday()?'Nous sommes dimanche soir':'Service du '+fdate(day)} : c’est l’heure du récapitulatif !</b></p><p>Envoyer les pourboires de la ${weekTitle()} aux serveurs qui ont travaillé et à la direction ?</p><p class="big">${eur(sum(l,s=>s.total))}</p><button data-m="mail">Envoyer le PDF à l’équipe</button><button data-m="no" class="btn" style="color:var(--ink);width:100%">Plus tard</button>`);
  v.onclick=async ev=>{const b=ev.target,k=b.dataset.m;if(k==='no')v.remove();
-  if(k==='share'&&await weekShare())b.textContent='PDF partagé ✓';
-  if(k==='pdf'&&await download(makePdf(),'tipclub-semaine-'+week+'.pdf','application/pdf'))b.textContent='PDF téléchargé ✓';
-  if(k==='mail'&&weekMail({head:'Récapitulatif de la semaine : joignez le PDF',auto:true}))v.remove()}}
+  if(k==='mail'&&weekMail({head:'Récapitulatif de la semaine',auto:true}))v.remove()}}
 
 // Un seul e-mail du jour, adressé à tous les serveurs présents.
 function dayMail(o={}){const l=between(day,day),who=D.staff.filter(u=>l.some(s=>u.id in s.parts)),to=[...new Set(who.map(u=>u.email).filter(Boolean))],no=who.filter(u=>!u.email).map(u=>u.name);
@@ -92,18 +89,21 @@ function dayMail(o={}){const l=between(day,day),who=D.staff.filter(u=>l.some(s=>
  const blocks=l.map(s=>part(l.length>1?cap(s.slot):'Service : '+s.slot,s.parts,s.kitchen,s.total));if(l.length>1)blocks.push(part('Total de la journée',all,sum(l,s=>s.kitchen),sum(l,s=>s.total)));
  mail(to.join(','),'TIP CLUB : pourboires du '+fdate(day),`Bonjour à tous,\n\nVoici votre récapitulatif des pourboires ${day===workday()?'d’aujourd’hui, ':'du '}${fdate(day)} :\n\n${blocks.join('\n\n')}\n\nBonne soirée,\nLa direction`,{...o,note})}
 const weekTitle=()=>'semaine du '+short(week)+' au '+short(add(week,6));
-function weekData(){const l=between(week,add(week,6));if(!l.length){say('Aucun service cette semaine');return null}
- const t=team(l),miss=t.filter(x=>x[0].on&&!x[0].email).map(x=>x[0].name);
- if(miss.length||!D.boss){say('E-mail manquant : '+[...miss,...(D.boss?[]:['direction'])].join(', '));return null}
- return[[...new Set([...t.map(x=>x[0].email).filter(Boolean),D.boss])].join(','),'TIP CLUB : pourboires de la '+weekTitle(),`Bonjour à tous,\n\nVoici votre répartition des pourboires de la ${weekTitle()} (tableau complet dans le PDF joint) :\n\n${t.map(([u,v])=>u.name+' : '+eur(v)).join('\n')}\nCuisine : ${eur(sum(l,s=>s.kitchen))}\nTotal : ${eur(sum(l,s=>s.total))}\n\nLa direction`]}
-function weekMail(o){const w=weekData();if(!w)return false;mail(...w,o);return true}
-// Partage du PDF : le fichier est joint, mais l'iPhone ne permet pas de remplir les destinataires. On copie donc les adresses.
-const canPdf=(()=>{try{return !!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
-function copy(t){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
-async function weekShare(){const w=weekData();if(!w)return false;const file=new File([makePdf()],'tipclub-semaine-'+week+'.pdf',{type:'application/pdf'}),ok=copy(w[0].replace(/,/g,', '));
- say(ok?'Adresses copiées : collez-les dans « À »':'Adresses non copiées : utilisez « Adresses déjà remplies »');
- try{await navigator.share({files:[file],title:w[1],text:w[2]});return true}catch(e){if(e.name!=='AbortError')say('Partage impossible : utilisez « Adresses déjà remplies »');return false}}
-const shareHint='<p class="info">Choisissez Mail : le PDF est déjà joint. Les adresses sont copiées : touchez longuement « À », puis « Coller ».</p>';
+// Le lien contient la semaine elle-même (après le #, donc jamais envoyée à un serveur) : la page recrée le PDF chez la personne.
+const b36=n=>n.toString(36),n36=x=>parseInt(x,36),check=t=>b36([...t].reduce((h,c)=>(h*31+c.charCodeAt(0))%1679616,7)).padStart(4,'0'),bit=(m,i)=>Math.floor(m/2**i)%2===1;
+function pack(l){const ids=totals(l).map(x=>x[0].id),names=btoa(ids.map(i=>encodeURIComponent(name(i)).replace(/%20/g,' ')).join('/')).replace(/\+/g,'*').replace(/\//g,'_').replace(/=/g,'');
+ const t=[b36(+week.replace(/-/g,'')),names,...l.map(s=>{const v=ids.map(i=>s.parts[i]),w=v.filter(x=>x!==undefined),low=Math.min(...w),mask=f=>b36(v.reduce((m,x,i)=>m+(x!==undefined&&f(x)?2**i:0),0));
+  // Parts égales au centime près : un seul nombre suffit. Sinon on écrit chaque part.
+  const even=Math.max(...w)-low<2&&s.kitchen+low*w.length<=s.total;
+  return[b36(Math.round((at(s.date)-at(week))/864e5)*3+['midi','soir','journée'].indexOf(s.slot)),b36(s.pct),b36(s.total),b36(s.kitchen),mask(()=>1),even?mask(x=>x>low):w.map(b36).join('_')+'_'].join('.')})].join('-');
+ return t.replace(/\*/g,'~')+check(t)}
+function unpack(c){const t=c.slice(0,-4).replace(/~/g,'*');if(check(t)!==c.slice(-4))throw 0;const [w,names,...rows]=t.split('-'),d8=String(n36(w)),wk=d8.slice(0,4)+'-'+d8.slice(4,6)+'-'+d8.slice(6),staff=atob(names.replace(/\*/g,'+').replace(/_/g,'/')).split('/').map((x,i)=>({id:'v'+i,name:decodeURIComponent(x),email:'',on:true}));
+ return{week:wk,staff,services:rows.map((q,i)=>{const [d,p,tot,k,m,e]=q.split('.'),total=n36(tot),kitchen=n36(k),who=staff.filter((u,x)=>bit(n36(m),x)),parts={},vals=e.includes('_')?e.split('_').map(n36):null,extra=vals?0:who.filter(u=>bit(n36(e),+u.id.slice(1))).length;
+  who.forEach((u,x)=>parts[u.id]=vals?vals[x]:(total-kitchen-extra)/who.length+(bit(n36(e),+u.id.slice(1))?1:0));return{id:'r'+i,date:add(wk,Math.floor(n36(d)/3)),slot:['midi','soir','journée'][n36(d)%3],pct:n36(p),kitchen,parts,total}})}}
+function weekMail(o={}){const l=between(week,add(week,6));if(!l.length){say('Aucun service cette semaine');return false}
+ const who=totals(l).map(x=>x[0]),no=[...who.filter(u=>!u.email).map(u=>u.name),...(D.boss?[]:['direction'])],to=[...new Set([...who.map(u=>u.email),D.boss].filter(Boolean))],note=no.length?'Sans adresse e-mail, donc non prévenu : '+no.join(', '):'';
+ if(!to.length){say(note);return false}
+ mail(to.join(','),'TIP CLUB : pourboires de la '+weekTitle(),`Bonjour à tous,\n\nVoici le récapitulatif des pourboires du restaurant de la ${weekTitle()}.\n\nOuvrir le PDF :\n${location.href.split(/[?#]/)[0]}#r=${pack(l)}\n\nBonne journée,\nLa direction`,{...o,note});return true}
 function makePdf(){const l=between(week,add(week,6));if(!l.length){say('Aucun service cette semaine');return null}
  const win=s=>[...s].map(c=>c==='€'?'\x80':c==='’'?'\x92':c==='…'?'\x85':c.charCodeAt(0)<256?c:'?').join('').replace(/[\\()]/g,'\\$&');
  const pages=[];let o='',y=0;
@@ -113,7 +113,7 @@ function makePdf(){const l=between(week,add(week,6));if(!l.length){say('Aucun se
  // Tableau : une ligne par personne, une colonne par jour.
  const wide=(t,z)=>[...t].reduce((n,c)=>n+(/[0-9€]/.test(c)?556:c==='-'?333:278),0)*z/1000,X=i=>i<7?205+i*46:555,num=c=>c?(c/100).toFixed(2).replace('.',','):'-';
  const right=(x,t,z,f)=>text(x-wide(t,z),t,z,f),fill=(c,h)=>o+=`${c} rg 40 ${y-7} 515 ${h} re f 0.08 0.07 0.06 rg\n`;
- const days=[...Array(7)].map((_,i)=>add(week,i)),people=team(l),perDay=f=>days.map(d=>sum(l.filter(s=>s.date===d),f));
+ const days=[...Array(7)].map((_,i)=>add(week,i)),people=totals(l),perDay=f=>days.map(d=>sum(l.filter(s=>s.date===d),f));
  const head=()=>{fill('0.08 0.07 0.06',34);o+='0.88 0.77 0.49 rg\n';text(48,'Équipe',10);['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach((n,i)=>{y+=12;text(X(i)-28,n,9);y-=12;text(X(i)-28,short(days[i]),9)});text(520,'Total',10);o+='0.08 0.07 0.06 rg\n';y-=22};
  const cut=n=>[...n].length>16?[...n].slice(0,15).join('')+'…':n;
  const tr=(n,v,bg,strong)=>{if(y<60){page();y-=20;head()}fill(bg,22);if(strong)o+='0.88 0.77 0.49 rg\n';text(48,cut(n),10);v.forEach((c,i)=>right(X(i),num(c),9));right(X(7)-6,eur(sum(v,c=>c)),10);o+='0.08 0.07 0.06 rg\n';y-=22};
@@ -134,10 +134,12 @@ async function download(data,filename,type){const file=new File([data],filename,
 // Le midi s'enregistre sans e-mail : le récapitulatif du soir couvre toute la journée.
 const saveLabel=slot=>edit?'Enregistrer la modification':slot==='midi'?'Enregistrer le midi':'Enregistrer et envoyer';
 const saveHint=slot=>!edit&&slot==='midi'?'Aucun e-mail maintenant : le récapitulatif du soir préviendra aussi les serveurs du midi.':'';
+// De 5 h à 18 h : midi. De 18 h à 5 h : soir (heure de la tablette). Si ce service est déjà saisi, on propose l'autre.
+function autoSlot(){const h=new Date().getHours(),has=x=>between(day,day).some(s=>s.slot===x),p=day!==workday()||h>=5&&h<18?'midi':'soir',q=p==='midi'?'soir':'midi';return has(p)&&!has(q)?q:p}
 const views={
-entry(){const s=D.services.find(x=>x.id===edit),today=between(day,day),h=new Date().getHours(),slot=s?s.slot:day===workday()&&h>=5&&h<18&&!today.length?'midi':'soir';
- return `<h2>${s?'Modifier le service':'Enregistrer les pourboires'}</h2><label for="date">Date</label><input id="date" type="date" value="${day}"><label for="slot">Service</label><select id="slot">${['soir','midi','journée'].map(v=>`<option ${slot===v?'selected':''}>${v}</option>`).join('')}</select><label for="amount">Montant total (€)</label><input id="amount" inputmode="decimal" value="${s?(s.total/100).toFixed(2).replace('.',','):''}"><label>Serveurs présents</label>${D.staff.some(u=>u.on)?'':'<p class="c">Ajoutez d’abord votre équipe dans Réglages.</p>'}<div class="chips">${D.staff.filter(u=>u.on||present.includes(u.id)).map(u=>`<button data-who="${u.id}" class="${present.includes(u.id)?'on':''}">${esc(u.name)}</button>`).join('')}</div><button id="save">${saveLabel(slot)}</button><p class="c" id="hint" style="margin-top:8px">${saveHint(slot)}</p><h2>Services du ${fdate(day)}</h2>`+(today.map(x=>row(x.slot,eur(x.total),Object.entries(x.parts).map(([i,v])=>esc(name(i))+' '+eur(v)).join('<br>')+'<br>Cuisine '+eur(x.kitchen))+`<p><button class="s" data-edit="${x.id}">Modifier</button> <button class="s" data-del="${x.id}">Supprimer</button></p>`).join('')+(today.length?'<button id="daymail">Envoyer le récapitulatif du jour</button>':'')+(today.length&&sunday(day)?'<h2>Récapitulatif de la semaine</h2><button id="recap">Envoyer le récapitulatif de la semaine</button>':'')||'<p class="c">Aucun service à cette date.</p>')+(D.services.length&&(!D.saved||D.saved<add(workday(),-7))?'<p class="c" id="rappel" style="margin-top:20px">Pensez à la sauvegarde : Réglages, puis « Télécharger la sauvegarde ».</p>':'')},
-week(){const l=between(week,add(week,6));return `<h2>Semaine</h2><label for="wk">Un jour de la semaine</label><input id="wk" type="date" value="${week}"><p class="big">${eur(sum(l,s=>s.total))}</p><p class="c">${weekTitle()}</p>${trend(week)}${totals(l).map(([u,v])=>row(esc(u.name),eur(v))).join('')}${row('Cuisine',eur(sum(l,s=>s.kitchen)))}${canPdf?`<button id="wshare">Envoyer avec le PDF joint</button>${shareHint}<h2>Autre façon</h2>`:''}<button id="pdf">Télécharger le PDF</button><button id="wmail">E-mail à toute l’équipe et à la direction</button><p class="c">Joignez le PDF à l’e-mail avant de l’envoyer.</p>`},
+entry(){const s=D.services.find(x=>x.id===edit),today=between(day,day),slot=s?s.slot:autoSlot();
+ return `<h2>${s?'Modifier le service':'Enregistrer les pourboires'}</h2><label for="date">Date</label><input id="date" type="date" value="${day}"><label for="slot">Service</label><select id="slot">${['midi','soir',...(slot==='journée'?['journée']:[])].map(v=>`<option ${slot===v?'selected':''}>${v}</option>`).join('')}</select><label for="amount">Montant total (€)</label><input id="amount" inputmode="decimal" value="${s?(s.total/100).toFixed(2).replace('.',','):''}"><label>Serveurs présents</label>${D.staff.some(u=>u.on)?'':'<p class="c">Ajoutez d’abord votre équipe dans Réglages.</p>'}<div class="chips">${D.staff.filter(u=>u.on||present.includes(u.id)).map(u=>`<button data-who="${u.id}" class="${present.includes(u.id)?'on':''}">${esc(u.name)}</button>`).join('')}</div><button id="save">${saveLabel(slot)}</button><p class="c" id="hint" style="margin-top:8px">${saveHint(slot)}</p><h2>Services du ${fdate(day)}</h2>`+(today.map(x=>row(x.slot,eur(x.total),Object.entries(x.parts).map(([i,v])=>esc(name(i))+' '+eur(v)).join('<br>')+'<br>Cuisine '+eur(x.kitchen))+`<p><button class="s" data-edit="${x.id}">Modifier</button> <button class="s" data-del="${x.id}">Supprimer</button></p>`).join('')+(today.length?'<button id="daymail">Envoyer le récapitulatif du jour</button>':'')+(today.length&&sunday(day)?'<h2>Récapitulatif de la semaine</h2><button id="recap">Envoyer le récapitulatif de la semaine</button>':'')||'<p class="c">Aucun service à cette date.</p>')+(D.services.length&&(!D.saved||D.saved<add(workday(),-7))?'<p class="c" id="rappel" style="margin-top:20px">Pensez à la sauvegarde : Réglages, puis « Télécharger la sauvegarde ».</p>':'')},
+week(){const l=between(week,add(week,6));return `<h2>Semaine</h2><label for="wk">Un jour de la semaine</label><input id="wk" type="date" value="${week}"><p class="big">${eur(sum(l,s=>s.total))}</p><p class="c">${weekTitle()}</p>${trend(week)}${totals(l).map(([u,v])=>row(esc(u.name),eur(v))).join('')}${row('Cuisine',eur(sum(l,s=>s.kitchen)))}<button id="wmail">Envoyer le PDF à l’équipe</button><p class="info">Pour les serveurs qui ont travaillé cette semaine et la direction.</p><button id="pdf" class="btn" style="color:var(--ink);width:100%">Télécharger le PDF</button>`},
 track(){let d=monday(month+'-01');if(add(d,3).slice(0,7)!==month)d=add(d,7);const W=[];
  for(;add(d,3).slice(0,7)===month;d=add(d,7)){const l=between(d,add(d,6));W.push({d,l,n:W.length+1,t:sum(l,s=>s.total)})}
  const list=W.flatMap(w=>w.l),all=sum(list,s=>s.total),kit=sum(list,s=>s.kitchen),top=Math.max(1,...W.map(w=>w.t)),full=W.filter(w=>w.l.length),none=W.filter(w=>!w.l.length);
@@ -150,15 +152,15 @@ track(){let d=monday(month+'-01');if(add(d,3).slice(0,7)!==month)d=add(d,7);cons
 set(){return `<h2>Équipe</h2>${D.staff.filter(u=>u.on).map(u=>row(esc(u.name),`<button class="s" data-email="${u.id}">E-mail</button> <button class="s" data-rm="${u.id}">Retirer</button>`,esc(u.email||'E-mail à ajouter'))).join('')}<label for="new">Nouveau serveur</label><input id="new" placeholder="Prénom"><input id="newmail" type="email" placeholder="E-mail" aria-label="E-mail du nouveau serveur"><button id="addu">Ajouter</button><h2>Réglages</h2><label for="boss">E-mail de la direction</label><input id="boss" type="email" value="${esc(D.boss)}"><label for="pct">Part cuisine (%)</label><input id="pct" inputmode="numeric" value="${D.pct}"><label for="pw">Mot de passe</label><input id="pw" value="${esc(D.pass)}"><button id="cfg">Enregistrer les réglages</button><h2>Sauvegarde</h2><p class="info">Les données sont uniquement sur cette tablette. La sauvegarde est une copie de secours : faites-la chaque dimanche et gardez le fichier ailleurs que sur la tablette.</p><p class="info"><b>Dernière sauvegarde : ${D.saved?fdate(D.saved)+' '+D.saved.slice(0,4):'jamais'}</b></p><button id="backup">Télécharger la sauvegarde</button><h2>Restaurer une sauvegarde</h2><p class="info">À utiliser seulement après un changement de tablette ou une perte de données. Choisissez le fichier « tipclub-sauvegarde-…json » le plus récent. Il remplace tout ce qui est sur la tablette.</p><label class="btn">Choisir le fichier de sauvegarde<input id="file" type="file" accept=".json,application/json"></label><h2>Notice</h2>
 <details><summary>Première utilisation</summary><ol><li>Dans « Équipe », ajoutez le prénom et l’e-mail de chaque serveur.</li><li>Dans « Réglages », entrez l’e-mail de la direction et la part de la cuisine.</li><li>Touchez « Enregistrer les réglages ».</li></ol></details>
 <details><summary>Le midi</summary><ol><li>Onglet Journalier : choisissez « midi », entrez le montant et touchez les serveurs présents.</li><li>Touchez « Enregistrer le midi ». Aucun e-mail ne part.</li></ol></details>
-<details><summary>Chaque soir</summary><ol><li>Onglet Journalier : vérifiez la date et le service, puis entrez le montant total.</li><li>Touchez les serveurs présents, puis « Enregistrer et envoyer ».</li><li>Un seul e-mail s’ouvre, adressé à tous les serveurs du midi et du soir : envoyez-le.</li><li>Revenez ici et touchez « Terminer ».</li></ol></details>
-<details><summary>Le dimanche</summary><ol><li>Saisissez le service du soir et envoyez l’e-mail du jour, puis touchez « Terminer ».</li><li>Le récapitulatif de la semaine s’affiche alors tout seul.</li><li>Touchez « Envoyer avec le PDF joint », choisissez Mail, collez les adresses dans « À », puis envoyez.</li><li>Autre façon : « Télécharger le PDF », puis « Adresses déjà remplies », et joignez le PDF à la main.</li><li>Dans Réglages, touchez « Télécharger la sauvegarde ».</li></ol><p class="info">Vous avez choisi « Plus tard » ? Dans Journalier, à la date du dimanche, touchez « Envoyer le récapitulatif de la semaine ». L’onglet Semaine le permet aussi.</p></details>
+<details><summary>Chaque soir</summary><ol><li>Onglet Journalier : vérifiez la date et le service (proposé selon l’heure), puis entrez le montant total.</li><li>Touchez les serveurs présents, puis « Enregistrer et envoyer ».</li><li>Un seul e-mail s’ouvre, adressé à tous les serveurs du midi et du soir : envoyez-le.</li><li>Revenez ici et touchez « Terminer ».</li></ol></details>
+<details><summary>Le dimanche</summary><ol><li>Saisissez le service du soir et envoyez l’e-mail du jour, puis touchez « Terminer ».</li><li>Le récapitulatif de la semaine s’affiche alors tout seul.</li><li>Touchez « Envoyer le PDF à l’équipe » : l’e-mail s’ouvre avec les adresses et le lien du PDF déjà remplis.</li><li>Touchez Envoyer. Rien à joindre ni à coller.</li><li>Dans Réglages, touchez « Télécharger la sauvegarde ».</li></ol><p class="info">Vous avez choisi « Plus tard » ? Dans Journalier, à la date du dimanche, touchez « Envoyer le récapitulatif de la semaine ». L’onglet Semaine le permet aussi.</p></details>
 <details><summary>Corriger une erreur</summary><ul><li>Onglet Journalier : choisissez la date, puis « Modifier » ou « Supprimer » sous le service.</li><li>Pas de service le soir ? Touchez « Envoyer le récapitulatif du jour » pour prévenir les serveurs du midi.</li><li>Après une correction, aucun e-mail ne part. Pour le renvoyer, touchez « Envoyer le récapitulatif du jour ».</li><li>Un changement de la part cuisine ne modifie pas les services déjà enregistrés.</li></ul></details>
-<details><summary>En cas de problème</summary><ul><li>L’e-mail ne s’ouvre pas : vérifiez que l’application Mail de la tablette contient un compte e-mail.</li><li>« E-mail manquant » : ajoutez l’adresse indiquée dans Réglages.</li><li>Notez le mot de passe si vous le changez : il ne peut pas être retrouvé.</li><li>Ne supprimez pas l’icône TIP CLUB sans avoir fait une sauvegarde.</li></ul></details><h2>Tout effacer</h2><p class="info">Efface tous les services. L’équipe et les réglages sont conservés.</p><button id="clear" class="btn" style="color:var(--ink);width:100%">Effacer tous les services</button><p class="c" style="margin-top:20px">TIP CLUB · Version 17</p>`}};
+<details><summary>En cas de problème</summary><ul><li>L’e-mail ne s’ouvre pas : vérifiez que l’application Mail de la tablette contient un compte e-mail.</li><li>« Sans adresse e-mail » : ajoutez l’adresse indiquée dans Réglages.</li><li>Notez le mot de passe si vous le changez : il ne peut pas être retrouvé.</li><li>Ne supprimez pas l’icône TIP CLUB sans avoir fait une sauvegarde.</li></ul></details><h2>Tout effacer</h2><p class="info">Efface tous les services. L’équipe et les réglages sont conservés.</p><button id="clear" class="btn" style="color:var(--ink);width:100%">Effacer tous les services</button><p class="c" style="margin-top:20px">TIP CLUB · Version 18</p>`}};
 function render(){if(!inside){$('nav').innerHTML='';$('#app').innerHTML='<label for="id">Identifiant</label><input id="id" value="manager" autocapitalize="off"><label for="code">Mot de passe</label><input id="code" type="password" inputmode="numeric"><button id="login">Se connecter</button>';return}
  $('nav').innerHTML=[['entry','Journalier'],['week','Semaine'],['track','Suivi'],['set','Réglages']].map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');$('main').className=tab;$('#app').innerHTML=views[tab]()}
 const slotText=()=>{const v=$('#slot').value;$('#save').textContent=saveLabel(v);$('#hint').textContent=saveHint(v)};
 document.addEventListener('change',async e=>{const t=e.target;
- if(t.id==='date'&&t.value){const a=$('#amount').value,s=$('#slot').value;day=t.value;render();$('#amount').value=a;$('#slot').value=s;slotText()}
+ if(t.id==='date'&&t.value){const a=$('#amount').value,s=$('#slot').value;day=t.value;render();$('#amount').value=a;if(edit)$('#slot').value=s;slotText()}
  if(t.id==='slot')slotText()
  if(t.id==='wk'&&t.value){week=monday(t.value);render()}
  if(t.id==='month'&&t.value){month=t.value;render()}
@@ -176,7 +178,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.del){if(!await ask('Supprimer ce service ?'))return;D.services=D.services.filter(s=>s.id!==d.del);edit=null;present=[];save()}
  else if(id==='pdf'){const f=makePdf();return f&&download(f,'tipclub-semaine-'+week+'.pdf','application/pdf')}
  else if(id==='wmail'){weekMail();return}
- else if(id==='wshare'){weekShare();return}
  else if(id==='recap')return recap();
  else if(d.email){const u=D.staff.find(x=>x.id===d.email),v=await ask('E-mail de '+u.name,u.email);if(v===null)return;if(!okMail(v.trim()))return say('Adresse e-mail invalide');u.email=v.trim();save()}
  else if(d.rm){if(!await ask('Retirer ce serveur ?'))return;D.staff.find(x=>x.id===d.rm).on=false;save()}
@@ -191,9 +192,26 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  render();keep.forEach(([k,v])=>$('#'+k).value=v)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='code'||e.target.id==='id'))$('#login').click()});
 let today=workday();
-function refresh(){const n=workday();if(n===today)return;today=day=n;week=monday(n);month=add(week,3).slice(0,7);edit=null;present=[];if(inside)render()}
+let auto=null;
+function refresh(){const n=workday();if(inside&&tab==='entry'&&!edit&&!present.length&&$('#amount')&&!$('#amount').value&&!document.querySelector('div[style*="fixed"]')&&document.activeElement.id!=='slot'){const a=autoSlot();if(auto!==null&&a!==auto){$('#slot').value=a;slotText()}auto=a}
+ if(n===today)return;today=day=n;week=monday(n);month=add(week,3).slice(0,7);edit=null;present=[];if(inside)render()}
 setInterval(refresh,60000);window.addEventListener('storage',e=>{if(e.key===KEY){D=load()||D;if(inside)render()}});document.addEventListener('visibilitychange',refresh);
 if(preview)$('#net').textContent=PREVIEW;
-save();render();
+// Affiche le PDF reçu par e-mail, sans connexion et sans toucher aux données de l'appareil.
+function pages(bytes){const t=Array.from(bytes,c=>String.fromCharCode(c)).join(''),out=[],map={'\x80':'€','\x92':'’','\x85':'…'};
+ for(const m of t.matchAll(/stream\n([\s\S]*?)endstream/g)){let g='',c='#000';
+  for(const q of m[1].matchAll(/([\d.]+) ([\d.]+) ([\d.]+) rg|([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+) re f|BT \/(F\d) ([\d.]+) Tf ([\d.-]+) ([\d.-]+) Td \(((?:\\.|[^\\)])*)\) Tj ET/g)){
+   if(q[1]!==undefined)c=`rgb(${[q[1],q[2],q[3]].map(v=>Math.round(v*255)).join()})`;
+   else if(q[4]!==undefined)g+=`<rect x="${q[4]}" y="${842-q[5]-q[7]}" width="${q[6]}" height="${q[7]}" fill="${c}"/>`;
+   else g+=`<text x="${q[10]}" y="${842-q[11]}" font-size="${q[9]}" fill="${c}" xml:space="preserve" font-family="${q[8]==='F2'?'Times New Roman,Times,serif':'Helvetica,Arial,sans-serif'}" ${q[8]==='F2'?'font-weight="700"':''}>${esc(q[12].replace(/\\(.)/g,'$1').replace(/[\x80\x92\x85]/g,k=>map[k]))}</text>`}
+  out.push(`<svg viewBox="0 0 595 842" role="img" aria-label="Page ${out.length+1} du PDF" style="display:block;width:100%;margin-top:14px;border:1px solid var(--line)">${g}</svg>`)}return out.join('')}
+function view(){let v;try{v=unpack(location.hash.slice(3))}catch(e){}
+ $('nav').innerHTML='';$('main').className='track';
+ if(!v||!v.services.length){$('#app').innerHTML='<h2>Récapitulatif</h2><p>Ce lien est incomplet. Demandez au restaurant de renvoyer l’e-mail.</p>';return}
+ const own=[D,week];D={staff:v.staff,services:v.services};week=v.week;const pdf=makePdf(),title=weekTitle(),img=pages(pdf);[D,week]=own;
+ $('#app').innerHTML=`<h2>Pourboires de la ${title}</h2><button id="vpdf">Télécharger le PDF</button>${img}`;$('#vpdf').onclick=()=>download(pdf,'tipclub-semaine-'+v.week+'.pdf','application/pdf')}
+const isView=()=>location.hash.startsWith('#r=');
+window.addEventListener('hashchange',()=>{if(isView()){inside=false;view()}else render()});
+if(isView())view();else{save();render()}
 if('serviceWorker' in navigator&&!/^file/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
